@@ -98,12 +98,16 @@ wget -P checkpoints https://github.com/Juns1105/AFB/releases/download/v1.0/afb_g
 
 ## Training
 
+Run the training and evaluation commands from the repository root. The examples use the paths from
+[Preparation](#preparation), step 4. If you stored the data elsewhere, set `--data_dir` to the directory
+containing `train/` and `test/`. Evaluation only requires `test/`.
+
 ```bash
 # GoPro-10⇓
-python train.py --data_dir <GoPro-10⇓ root> --num_frames 20 --exp_name afb_gopro_10down --batch_size 36 --multi_gpu
+python train.py --data_dir datasets/GoPro_10down --num_frames 20 --exp_name afb_gopro_10down --batch_size 36 --multi_gpu
 
 # GoPro-16⇓
-python train.py --data_dir <GoPro-16⇓ root> --num_frames 32 --exp_name afb_gopro_16down --batch_size 36 --multi_gpu
+python train.py --data_dir datasets/GoPro_16down --num_frames 32 --exp_name afb_gopro_16down --batch_size 36 --multi_gpu
 ```
 
 The model is trained end-to-end for 300 epochs with AdamW (learning rate 5e-4, cosine annealing) and the
@@ -116,17 +120,23 @@ validation PSNR improves.
 
 ```bash
 # GoPro-10⇓, symmetric exposure with m = 5 (5+5)
-python test.py --data_dir <GoPro-10⇓ root> --checkpoint checkpoints/afb_gopro_10down.pth \
+python test.py --data_dir datasets/GoPro_10down --checkpoint checkpoints/afb_gopro_10down.pth \
     --num_frames 20 --left_m 5 --right_m 5
 
 # GoPro-16⇓, RandEx (m sampled randomly for each input)
-python test.py --data_dir <GoPro-16⇓ root> --checkpoint checkpoints/afb_gopro_16down.pth \
+python test.py --data_dir datasets/GoPro_16down --checkpoint checkpoints/afb_gopro_16down.pth \
     --num_frames 32 --left_m 0 --right_m 0
 ```
 
 `scripts/test_gopro.sh` runs all protocols of the paper (m ∈ {1, 5, 9} for 10⇓, m ∈ {1, 5, 11, 15} for 16⇓, and RandEx).
 PSNR, SSIM and LPIPS are averaged over all restored frames. Use `--save_dir` to write the metrics and
 `--save_images` to also save the restored frames.
+
+To run all protocols with custom dataset paths, set both variables when launching the script:
+
+```bash
+DATA_10DOWN=/path/to/GoPro_10down DATA_16DOWN=/path/to/GoPro_16down bash scripts/test_gopro.sh
+```
 
 ## Citation
 
